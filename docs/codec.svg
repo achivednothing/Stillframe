@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="105" height="20" role="img" aria-label="export: 1440p60">
+  <title>export: 1440p60</title>
+  <clipPath id="pill"><rect width="105" height="20" rx="3"/></clipPath>
+  <g clip-path="url(#pill)"><rect width="105" height="20" fill="#424851"/><rect x="47" width="58" height="20" fill="#e7e9ed"/></g>
+  <g font-family="Segoe UI,DejaVu Sans,sans-serif" font-size="11" text-anchor="middle">
+    <text x="23.5" y="14" fill="#fff">export</text>
+    <text x="76.0" y="14" fill="#11161b">1440p60</text>
+  </g>
+</svg>
