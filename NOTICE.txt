@@ -1,0 +1,33 @@
+Stillframe for Windows — third-party notices
+
+The Stillframe release ZIP does not contain FFmpeg or the mpv runtime.
+Setup.cmd downloads the unmodified runtime files directly from these
+third-party projects after checking the archive and file hashes.
+
+libmpv-2.dll, mpv revision afd386480c
+Windows build: https://github.com/shinchiro/mpv-winbuild-cmake/releases/tag/20261210
+Build scripts: https://github.com/shinchiro/mpv-winbuild-cmake
+mpv source: https://github.com/mpv-player/mpv/tree/afd386480c
+Licensing: https://github.com/mpv-player/mpv/blob/afd386480c/Copyright
+
+FFmpeg, Windows x64 GPL build n8.1.4-18-g22b33bc196
+Windows build: https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/tag/autobuild-2026-12-13-12-49
+Build scripts: https://github.com/FFmpeg-Builds/FFmpeg-Builds
+FFmpeg source: https://github.com/FFmpeg/FFmpeg/tree/22b33bc196
+Setup places the build's LICENSE.txt beside ffmpeg.exe as FFmpeg-LICENSE.txt.
+
+mpv client API header (client.h)
+
+Copyright (C) 2017 the mpv developers
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.

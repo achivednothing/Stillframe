@@ -1,0 +1,25 @@
+Stillframe 0.1.1 | Windows 11 x64
+
+1. Extract the whole ZIP to a writable folder on a local drive.
+2. Run Setup.cmd once. It downloads the pinned Windows builds of libmpv
+   and FFmpeg directly from their projects on GitHub (about 230 MB),
+   verifies SHA-256 hashes, and places the runtime files beside the player.
+   No administrator rights, Python or compiler required. If a download
+   fails, check your connection and free space, and rerun Setup.cmd.
+3. Run Stillframe.exe. Keep the files together. No internet is needed
+   for playback or export after setup. To update an existing copy with
+   the same runtimes, close it and replace just Stillframe.exe.
+
+Open files with Ctrl+O or drop them into the player. Press Space to pause,
+F for full screen, and P for frame rate and saturation. Ctrl+E saves a new
+MP4. The save dialog starts beside the source and suggests a free name.
+The original is never overwritten. Still images export as five seconds
+of video. The 60 fps option repeats frames on lower-rate sources.
+
+Use a normal local folder, not a network share or a symbolic link.
+To change your default player use Windows Settings > Apps > Default apps.
+To remove this portable copy, change any defaults you set, then delete
+its extracted folder.
+
+Source and instructions: https://github.com/achivednothing/Stillframe
+Third-party notices: see NOTICE.txt.

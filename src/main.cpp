@@ -189,12 +189,40 @@ struct Player {
             return;
         }
         KillTimer(window, Encoding);
-        if (result == encode::Result::Saved)
+        if (result == encode::Result::Saved) {
             message(L"MP4 saved");
-        else if (result == encode::Result::Taken)
-            message(L"Name in use · choose another");
-        else
-            message(L"Can’t export MP4");
+            return;
+        }
+        const wchar_t* reason = L"Could not start the export. Please try again.";
+        switch (result) {
+        case encode::Result::Taken:
+            reason = L"That file already exists. Choose a new name to keep both copies.";
+            break;
+        case encode::Result::BadInput:
+            reason = L"The original file is unavailable. Reopen it from a local folder.";
+            break;
+        case encode::Result::BadTarget:
+            reason = L"Choose an MP4 name in a local folder, not a network drive, link or cloud placeholder.";
+            break;
+        case encode::Result::NoWrite:
+            reason = L"Can't create a temporary file here. Choose a writable folder with enough free space.";
+            break;
+        case encode::Result::NoEncoder:
+            reason = L"Can't start ffmpeg.exe. Keep it beside Stillframe.exe or run Setup.cmd again.";
+            break;
+        case encode::Result::EncodeError:
+            reason = L"FFmpeg could not finish encoding. Check the source file and free space on the "
+                     L"destination drive.";
+            break;
+        case encode::Result::SaveError:
+            reason =
+                L"Windows could not save the finished video. Try a shorter name or another local folder.";
+            break;
+        default:
+            break;
+        }
+        paint();
+        MessageBoxW(window, reason, L"MP4 not saved", MB_OK | MB_ICONWARNING);
     }
     void save() {
         if (openingDialog || !s.loaded || !s.video || closing)
@@ -218,7 +246,7 @@ struct Player {
         int rate = s.limit ? s.limit : 60;
         int saturation = 100 + s.saturation;
         auto source = current;
-        auto name = source.stem().native() + L" - " + std::to_wstring(rate) + L"fps.mp4";
+        auto suggested = encode::suggest(source, rate);
         ComPtr<IFileSaveDialog> dlg;
         if (FAILED(
                 CoCreateInstance(CLSID_FileSaveDialog, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&dlg)))) {
@@ -229,7 +257,12 @@ struct Player {
         dlg->SetTitle(L"Export MP4 — choose a new name");
         dlg->SetFileTypes(1, &type);
         dlg->SetDefaultExtension(L"mp4");
-        dlg->SetFileName(name.c_str());
+        ComPtr<IShellItem> folder;
+        if (SUCCEEDED(
+                SHCreateItemFromParsingName(source.parent_path().c_str(), nullptr, IID_PPV_ARGS(&folder))))
+            dlg->SetFolder(folder.Get());
+        if (!suggested.empty())
+            dlg->SetFileName(suggested.filename().c_str());
         if (FAILED(dlg->SetOptions(FOS_FORCEFILESYSTEM | FOS_PATHMUSTEXIST | FOS_NOCHANGEDIR |
                                    FOS_DONTADDTORECENT | FOS_STRICTFILETYPES))) {
             message(L"Can’t configure Save As");
@@ -250,6 +283,17 @@ struct Player {
         fs::path target = path;
         CoTaskMemFree(path);
         auto resultStatus = job.start(source, target, rate, saturation);
+        if (resultStatus == encode::Result::Taken) {
+            auto other = encode::suggest(target, rate);
+            if (!other.empty()) {
+                auto prompt = L"That file already exists. Save a separate copy as:\n\n" +
+                              other.filename().native() + L"?";
+                if (MessageBoxW(window, prompt.c_str(), L"Keep both files", MB_YESNO | MB_ICONQUESTION) !=
+                    IDYES)
+                    return;
+                resultStatus = job.start(source, other, rate, saturation);
+            }
+        }
         if (resultStatus == encode::Result::Running)
             engine.flag("pause", true);
         exportStatus(resultStatus);

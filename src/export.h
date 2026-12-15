@@ -28,8 +28,10 @@ inline bool local(const fs::path& file, bool newFile = false) {
             return false;
         prefix /= name;
         DWORD attrs = GetFileAttributesW(prefix.c_str());
-        if (attrs == INVALID_FILE_ATTRIBUTES)
-            return newFile && prefix == file && GetLastError() == ERROR_FILE_NOT_FOUND;
+        if (attrs == INVALID_FILE_ATTRIBUTES) {
+            DWORD error = GetLastError();
+            return newFile && error == ERROR_FILE_NOT_FOUND && prefix == file;
+        }
         if (attrs & FILE_ATTRIBUTE_REPARSE_POINT)
             return false;
     }
@@ -46,7 +48,32 @@ inline bool media(const fs::path& file) {
            fs::is_regular_file(file, ec);
 }
 
-enum class Result { Running, Saved, Taken, Failed };
+// Suggestions are advisory. MoveFileW below still refuses to replace a racing writer.
+inline fs::path suggest(const fs::path& source, int fps) {
+    auto stem = source.stem().native() + L" - " + std::to_wstring(fps) + L"fps";
+    auto dir = source.parent_path();
+    for (int n = 1; n <= 999; ++n) {
+        auto suffix = n == 1 ? std::wstring{} : L" (" + std::to_wstring(n) + L")";
+        auto candidate = dir / (stem + suffix + L".mp4");
+        std::error_code ec;
+        if (!fs::exists(candidate, ec))
+            return candidate;
+    }
+    return {};
+}
+
+enum class Result {
+    Running,
+    Saved,
+    Taken,
+    Failed,
+    BadInput,
+    BadTarget,
+    NoWrite,
+    NoEncoder,
+    EncodeError,
+    SaveError
+};
 enum class Completion { Discard, Retry, Publish };
 inline Completion onExit(bool cancelled, bool accelerated, DWORD code) {
     if (cancelled)
@@ -130,14 +157,19 @@ class Job {
         std::error_code ec;
         input = fs::absolute(source, ec);
         if (ec || !media(input))
-            return Result::Failed;
+            return Result::BadInput;
+        if (target.empty() || !target.has_filename() || target.filename() == L"." ||
+            target.filename() == L"..")
+            return Result::BadTarget;
         destination = fs::absolute(target, ec);
+        if (!ec && !destination.has_extension())
+            destination += L".mp4";
         if (ec || !local(destination, true) || extension(destination) != L".mp4")
-            return Result::Failed;
+            return Result::BadTarget;
         if (fs::exists(destination, ec))
             return Result::Taken;
         if (ec)
-            return Result::Failed;
+            return Result::BadTarget;
         wchar_t exe[32768];
         auto n = GetModuleFileNameW(nullptr, exe, DWORD(std::size(exe)));
         if (!n || n >= std::size(exe))
@@ -149,7 +181,7 @@ class Job {
             return Result::Failed;
         auto staging = destination.parent_path() / (std::wstring(L".stillframe-") + text);
         if (!CreateDirectoryW(staging.c_str(), nullptr))
-            return Result::Failed;
+            return Result::NoWrite;
         dir = staging;
         cancelled = false;
         part = dir / L"render.mp4";
@@ -157,7 +189,7 @@ class Job {
         percent = saturation;
         if (!launch(true)) {
             clean();
-            return Result::Failed;
+            return Result::NoEncoder;
         }
         return Result::Running;
     }
@@ -175,14 +207,15 @@ class Job {
         GetExitCodeProcess(process, &rc);
         CloseHandle(process);
         process = nullptr;
-        Result status = Result::Failed;
+        Result status = cancelled ? Result::Failed : Result::EncodeError;
         auto action = onExit(cancelled, accelerated, rc);
         if (action == Completion::Publish) {
+            status = Result::SaveError;
             // Same-directory rename with no replacement, even if a file appeared during encoding.
             std::error_code ec;
             auto size = fs::file_size(part, ec);
-            if (!ec && size > 0) {
-                if (local(destination, true) && MoveFileW(part.c_str(), destination.c_str()))
+            if (!ec && size > 0 && local(destination, true)) {
+                if (MoveFileW(part.c_str(), destination.c_str()))
                     status = Result::Saved;
                 else if (GetLastError() == ERROR_ALREADY_EXISTS || GetLastError() == ERROR_FILE_EXISTS)
                     status = Result::Taken;

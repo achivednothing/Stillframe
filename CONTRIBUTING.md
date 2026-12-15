@@ -20,6 +20,7 @@ Run `build.cmd test` for controls, layout and export cancellation. For the media
 ```bat
 python tests\fixtures.py
 python tests\export.py
+python tests\save_paths.py
 python tests\interaction.py
 python tests\playback.py build\fixtures\motion.mp4 10
 python tests\playback.py build\fixtures\main10.mkv 10
@@ -38,4 +39,4 @@ Describe the problem, how you reproduced it and what you tested. For playback is
 
 The Win32 interface uses Direct2D and DirectWrite. Playback loads [libmpv from the shinchiro Windows SDK](https://github.com/shinchiro/mpv-winbuild-cmake/releases/tag/20261210) (`afd386480c`). Export starts a separate [FFmpeg Windows GPL build](https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/tag/autobuild-2026-12-13-12-49) (`n8.1.4-18-g22b33bc196`), first trying NVENC, then libx264 if encoding fails.
 
-This is a private development build. Before distributing binaries, review the licenses, notices and corresponding source requirements for these exact builds and their dependencies.
+The Windows ZIP contains the player, `tools/Setup.cmd`, `docs/START.txt` and [third-party notices](NOTICE.txt). Setup fetches the two runtime builds from their upstream projects and checks archive and payload hashes. When changing a dependency, update the build scripts, setup script and notices together, then test in a clean folder.

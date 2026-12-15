@@ -9,7 +9,7 @@
 <p align="center">
   <a href="CONTRIBUTING.md#build-on-windows"><img src="docs/windows.svg" alt="Windows x64"></a>
   <a href="#export-an-mp4"><img src="docs/codec.svg" alt="Export: 1440p60"></a>
-  <a href="src/icon.rc"><img src="docs/build.svg" alt="Build 0.1.0"></a>
+  <a href="https://github.com/achivednothing/Stillframe/releases/tag/v0.1.1"><img src="docs/build.svg" alt="Build 0.1.1"></a>
 </p>
 
 <p align="center">
@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <strong><a href="CONTRIBUTING.md#build-on-windows">Build for Windows x64</a></strong> &nbsp;·&nbsp;
+  <strong><a href="https://github.com/achivednothing/Stillframe/releases/download/v0.1.1/Stillframe-0.1.1-Windows-x64.zip">Download for Windows x64</a></strong> &nbsp;·&nbsp;
   <a href="docs/Signal.mp4">Full-frame MP4</a> &nbsp;·&nbsp;
   <a href="#controls">Controls</a>
 </p>
@@ -28,8 +28,8 @@ The animation above is a cropped preview of *Signal*. Open the [full clip](docs/
 
 ## Try it
 
-1. [Build Stillframe](CONTRIBUTING.md#build-on-windows) and run `out\Stillframe.exe`. Keep the files in `out` together.
-2. Drop `docs\Signal.mp4` onto the window, or press **Ctrl+O** and choose a file.
+1. Extract the [Windows 11 x64 ZIP](https://github.com/achivednothing/Stillframe/releases/download/v0.1.1/Stillframe-0.1.1-Windows-x64.zip) to a writable local folder. Run **Setup.cmd** once to download and verify libmpv and FFmpeg from GitHub (about 230 MB), then launch **Stillframe.exe**. No installer or admin rights required. Keep the files together.
+2. Drop a video onto the window, or press **Ctrl+O** and choose a file. Playback and export work offline after setup.
 3. Press **Space** to pause, **F** for full screen or **P** to open the export controls.
 
 ![Stillframe playing Signal with the frame rate and saturation controls open](docs/player.png)
@@ -38,7 +38,7 @@ The animation above is a cropped preview of *Signal*. Open the [full clip](docs/
 
 Choose **24**, **30** or **60 fps**. The saturation slider goes from monochrome at **0%** to double the original saturation at **200%**. Press **R** to return to neutral color and 60 fps export.
 
-Click **Export MP4** or press **Ctrl+E** and pick a new filename. Stillframe exports the whole video from the source file, even when you're paused halfway through. It never replaces an existing file. **Cancel export** discards the unfinished copy.
+Click **Export MP4** or press **Ctrl+E**. The save dialog opens beside the original and suggests a new name. Repeated exports get numbered copies. You can pick a different local folder. Stillframe saves the entire video, even when paused halfway through. It never replaces an existing file. **Cancel export** discards the unfinished copy.
 
 <details>
 <summary>What changes in the saved file?</summary>
@@ -74,10 +74,10 @@ Use ordinary local paths. Stillframe won't open network drives, folders reached 
 <summary>Export from the command line</summary>
 
 ```bat
-out\Stillframe.exe --export input.mp4 output.mp4 60 125
+Stillframe.exe --export input.mp4 output.mp4 60 125
 ```
 
-The last two values are frames per second and saturation percent. Wait for the process to exit. Exit code `0` means saved, `3` means the name is taken and any other nonzero code means the export failed.
+The last two values are frames per second and saturation percent. Stillframe adds `.mp4` if you omit the extension. Wait for the process to exit. Exit code `0` means saved, `3` means the name is taken and any other nonzero code means the export failed.
 
 </details>
 
